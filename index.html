@@ -13,9 +13,88 @@
     <div class="container">
         <header>
             <h1>Diff Viewer</h1>
+            <div class="controls">
+                <select id="viewMode" class="btn" aria-label="View mode">
+                    <option value="side-by-side" selected>Side-by-side</option>
+                    <option value="line-by-line">Unified</option>
+                </select>
+                <select id="languageSelect" class="btn" aria-label="Syntax highlighting language">
+                    <option value="auto" selected>Lang: auto</option>
+                    <option value="plaintext">Plain text</option>
+                    <option value="javascript">JavaScript</option>
+                    <option value="typescript">TypeScript</option>
+                    <option value="python">Python</option>
+                    <option value="json">JSON</option>
+                    <option value="html">HTML</option>
+                    <option value="css">CSS</option>
+                    <option value="markdown">Markdown</option>
+                    <option value="bash">Bash</option>
+                    <option value="go">Go</option>
+                    <option value="rust">Rust</option>
+                    <option value="java">Java</option>
+                    <option value="csharp">C#</option>
+                    <option value="sql">SQL</option>
+                    <option value="yaml">YAML</option>
+                    <option value="xml">XML</option>
+                </select>
+                <label class="toggle-label">
+                    <input type="checkbox" id="ignoreWhitespace"> Ignore whitespace
+                </label>
+                <button id="toggleTheme" class="btn" aria-label="Toggle theme">Toggle Theme</button>
+                <button id="helpBtn" class="btn btn-icon" aria-label="Keyboard shortcuts" title="Keyboard shortcuts">?</button>
+            </div>
         </header>
-        <main id="main"></main>
+
+        <section class="inputs" aria-label="Diff inputs">
+            <div class="pane" data-side="left">
+                <div class="pane-header">
+                    <span class="pane-label" id="leftLabel">Original</span>
+                    <div class="pane-actions">
+                        <button class="btn-small" data-action="upload" data-side="left">Upload</button>
+                        <button class="btn-small" data-action="clear" data-side="left">Clear</button>
+                    </div>
+                </div>
+                <textarea id="leftText" class="diff-input" spellcheck="false" placeholder="Paste original text here or drop a file..."></textarea>
+            </div>
+            <div class="pane" data-side="right">
+                <div class="pane-header">
+                    <span class="pane-label" id="rightLabel">Changed</span>
+                    <div class="pane-actions">
+                        <button class="btn-small" data-action="upload" data-side="right">Upload</button>
+                        <button class="btn-small" data-action="clear" data-side="right">Clear</button>
+                    </div>
+                </div>
+                <textarea id="rightText" class="diff-input" spellcheck="false" placeholder="Paste changed text here or drop a file..."></textarea>
+            </div>
+        </section>
+
+        <section class="output-section">
+            <div id="stats" class="stats" style="display: none;"></div>
+            <div id="hint" class="hint">Paste content into both sides to see the diff.</div>
+            <button id="manualDiffBtn" class="btn" style="display: none;">Diff (large content)</button>
+            <div id="diffOutput" class="diff-output" style="display: none;"></div>
+        </section>
     </div>
+
+    <input type="file" id="fileInputLeft" style="display: none;">
+    <input type="file" id="fileInputRight" style="display: none;">
+
+    <div id="toast" class="toast" style="display: none;" role="status" aria-live="polite"></div>
+
+    <div id="shortcutsModal" class="modal-overlay" style="display: none;">
+        <div class="modal">
+            <h3>Keyboard Shortcuts</h3>
+            <div class="shortcut-list">
+                <div class="shortcut"><div><kbd>Ctrl</kbd> + <kbd>O</kbd></div><span>Open file (fills focused side)</span></div>
+                <div class="shortcut"><div><kbd>Ctrl</kbd> + <kbd>D</kbd></div><span>Toggle theme</span></div>
+                <div class="shortcut"><div><kbd>Ctrl</kbd> + <kbd>Enter</kbd></div><span>Swap left and right</span></div>
+                <div class="shortcut"><div><kbd>?</kbd></div><span>Show shortcuts</span></div>
+                <div class="shortcut"><div><kbd>Esc</kbd></div><span>Close dialog</span></div>
+            </div>
+            <button id="closeModal" class="btn">Close</button>
+        </div>
+    </div>
+
     <script src="app.js"></script>
 </body>
 </html>
