@@ -198,6 +198,10 @@ function hideHint() {
 }
 
 function renderDiff() {
+  if (typeof Diff === 'undefined' || typeof Diff2HtmlUI === 'undefined') {
+    showHint('Failed to load diff libraries — reload the page.');
+    return;
+  }
   hideHint();
 
   const left = state.left.text;
@@ -287,6 +291,7 @@ function scheduleDiff() {
 }
 
 dom.manualDiffBtn.addEventListener('click', () => {
+  clearTimeout(debounceTimer);
   dom.manualDiffBtn.style.display = 'none';
   renderDiff();
 });
