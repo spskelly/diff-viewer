@@ -360,6 +360,62 @@ dom.shortcutsModal.addEventListener('click', (event) => {
   if (event.target === dom.shortcutsModal) closeHelp();
 });
 
+function swapSides() {
+  const left = { ...state.left };
+  const right = { ...state.right };
+  state.left = right;
+  state.right = left;
+  dom.leftText.value = state.left.text;
+  dom.rightText.value = state.right.text;
+  dom.leftLabel.textContent = state.left.filename || 'Original';
+  dom.rightLabel.textContent = state.right.filename || 'Changed';
+  scheduleDiff();
+}
+
+document.addEventListener('keydown', (event) => {
+  if (event.defaultPrevented) return;
+
+  // Esc — close modal first
+  if (event.key === 'Escape') {
+    if (dom.shortcutsModal.style.display !== 'none') {
+      closeHelp();
+      return;
+    }
+  }
+
+  // ? — show shortcuts (no modifier, not in a text field)
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const inEditable = ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName);
+    if (!inEditable) {
+      event.preventDefault();
+      openHelp();
+      return;
+    }
+  }
+
+  // Ctrl/Cmd + O — open file for focused side (default left)
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'o' && !event.shiftKey) {
+    event.preventDefault();
+    const side = document.activeElement === dom.rightText ? 'right' : 'left';
+    dom[`fileInput${side === 'left' ? 'Left' : 'Right'}`].click();
+    return;
+  }
+
+  // Ctrl/Cmd + D — toggle theme
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'd') {
+    event.preventDefault();
+    dom.toggleTheme.click();
+    return;
+  }
+
+  // Ctrl/Cmd + Enter — swap
+  if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+    event.preventDefault();
+    swapSides();
+    return;
+  }
+});
+
 // initial render in case state is empty
 scheduleDiff();
 
