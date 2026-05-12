@@ -111,6 +111,46 @@ dom.fileInputRight.addEventListener('change', async (event) => {
   event.target.value = '';
 });
 
+// drag-and-drop per pane
+function wireDropZone(side) {
+  const pane = document.querySelector(`.pane[data-side="${side}"]`);
+
+  pane.addEventListener('dragover', (event) => {
+    if (!Array.from(event.dataTransfer.types || []).includes('Files')) return;
+    event.preventDefault();
+    pane.classList.add('drag-over');
+  });
+
+  pane.addEventListener('dragleave', (event) => {
+    if (event.target === pane) {
+      pane.classList.remove('drag-over');
+    }
+  });
+
+  pane.addEventListener('drop', async (event) => {
+    event.preventDefault();
+    pane.classList.remove('drag-over');
+    const file = event.dataTransfer.files[0];
+    await handleFileInput(side, file);
+  });
+}
+
+wireDropZone('left');
+wireDropZone('right');
+
+// prevent the page from navigating when a file is dropped outside the panes
+window.addEventListener('dragover', (event) => {
+  if (Array.from(event.dataTransfer.types || []).includes('Files')) {
+    event.preventDefault();
+  }
+});
+
+window.addEventListener('drop', (event) => {
+  if (Array.from(event.dataTransfer.types || []).includes('Files')) {
+    event.preventDefault();
+  }
+});
+
 // stub — replaced in Task 5 with real diff pipeline
 function scheduleDiff() {
   // placeholder
