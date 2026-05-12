@@ -151,9 +151,147 @@ window.addEventListener('drop', (event) => {
   }
 });
 
-// stub — replaced in Task 5 with real diff pipeline
-function scheduleDiff() {
-  // placeholder
+// diff pipeline
+const DEBOUNCE_MS = 250;
+const SOFT_SIZE_LIMIT = 1 * 1024 * 1024;  // 1MB - skip live diff above this
+const HARD_SIZE_LIMIT = 5 * 1024 * 1024;  // 5MB - reject above this
+let debounceTimer = null;
+
+function normalizeIfWhitespaceIgnored(text) {
+  if (!state.ignoreWhitespace) return text;
+  return text
+    .split('\n')
+    .map(line => line.replace(/[ \t]+/g, ' ').replace(/[ \t]+$/, ''))
+    .join('\n');
 }
+
+function looksBinary(text) {
+  const sample = text.slice(0, 1024);
+  return sample.includes('\0');
+}
+
+function countAdditionsDeletions(patch) {
+  let additions = 0;
+  let deletions = 0;
+  for (const line of patch.split('\n')) {
+    if (line.startsWith('+') && !line.startsWith('+++')) additions += 1;
+    else if (line.startsWith('-') && !line.startsWith('---')) deletions += 1;
+  }
+  return { additions, deletions };
+}
+
+function clearOutput() {
+  dom.stats.style.display = 'none';
+  dom.diffOutput.style.display = 'none';
+  dom.diffOutput.innerHTML = '';
+  dom.manualDiffBtn.style.display = 'none';
+}
+
+function showHint(message) {
+  clearOutput();
+  dom.hint.textContent = message;
+  dom.hint.style.display = 'block';
+}
+
+function hideHint() {
+  dom.hint.style.display = 'none';
+}
+
+function renderDiff() {
+  hideHint();
+
+  const left = state.left.text;
+  const right = state.right.text;
+
+  if (!left && !right) {
+    showHint('Paste content into both sides to see the diff.');
+    return;
+  }
+  if (!left || !right) {
+    showHint('Paste or drop content into the other side to compare.');
+    return;
+  }
+
+  if (looksBinary(left) || looksBinary(right)) {
+    showToast('Binary file not supported.', { error: true });
+    clearOutput();
+    return;
+  }
+
+  const a = normalizeIfWhitespaceIgnored(left);
+  const b = normalizeIfWhitespaceIgnored(right);
+
+  if (a === b) {
+    clearOutput();
+    dom.hint.textContent = 'Files match — no differences.';
+    dom.hint.style.display = 'block';
+    return;
+  }
+
+  const patch = Diff.createTwoFilesPatch(
+    state.left.filename || 'original',
+    state.right.filename || 'changed',
+    a,
+    b,
+    '',
+    '',
+    { context: 3 }
+  );
+
+  const { additions, deletions } = countAdditionsDeletions(patch);
+  dom.stats.innerHTML = `<span class="additions">+${additions}</span><span class="deletions">−${deletions}</span>`;
+  dom.stats.style.display = 'flex';
+
+  dom.diffOutput.innerHTML = '';
+  const ui = new Diff2HtmlUI(dom.diffOutput, patch, {
+    outputFormat: state.viewMode,
+    drawFileList: false,
+    matching: 'words',
+    synchronisedScroll: true,
+    highlight: true,
+    renderNothingWhenEmpty: false,
+    fileContentToggle: false,
+    fileListToggle: false,
+    fileListStartVisible: false,
+    diffStyle: 'word',
+    colorScheme: state.isDarkMode ? 'dark' : 'light',
+  });
+  ui.draw();
+  ui.highlightCode();
+
+  dom.diffOutput.style.display = 'block';
+}
+
+function scheduleDiff() {
+  clearTimeout(debounceTimer);
+
+  const leftSize = state.left.text.length;
+  const rightSize = state.right.text.length;
+
+  if (leftSize > HARD_SIZE_LIMIT || rightSize > HARD_SIZE_LIMIT) {
+    const offendingMB = ((Math.max(leftSize, rightSize)) / (1024 * 1024)).toFixed(1);
+    showToast(`File too large (${offendingMB} MB) — max ${HARD_SIZE_LIMIT / (1024 * 1024)}MB`, { error: true });
+    clearOutput();
+    return;
+  }
+
+  if (leftSize > SOFT_SIZE_LIMIT || rightSize > SOFT_SIZE_LIMIT) {
+    clearOutput();
+    dom.hint.textContent = 'Large content detected — click Diff to run.';
+    dom.hint.style.display = 'block';
+    dom.manualDiffBtn.style.display = 'inline-block';
+    return;
+  }
+
+  debounceTimer = setTimeout(renderDiff, DEBOUNCE_MS);
+}
+
+dom.manualDiffBtn.addEventListener('click', () => {
+  dom.manualDiffBtn.style.display = 'none';
+  renderDiff();
+});
+
+// initial render in case state is empty
+scheduleDiff();
 
 console.log('diff viewer initialized');
