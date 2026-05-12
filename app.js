@@ -263,6 +263,21 @@ function renderDiff() {
   ui.draw();
   ui.highlightCode();
 
+  if (state.language !== 'auto') {
+    const codeCells = dom.diffOutput.querySelectorAll('.d2h-code-line-ctn, .d2h-code-line, td.d2h-code-line, .d2h-code-side-line');
+    codeCells.forEach(cell => {
+      cell.classList.remove('hljs');
+      cell.querySelectorAll('.hljs').forEach(el => el.classList.remove('hljs'));
+      try {
+        const html = hljs.highlight(cell.textContent, { language: state.language, ignoreIllegals: true }).value;
+        cell.innerHTML = html;
+        cell.classList.add('hljs');
+      } catch (err) {
+        // ignore unrecognized language
+      }
+    });
+  }
+
   dom.diffOutput.style.display = 'block';
 }
 
