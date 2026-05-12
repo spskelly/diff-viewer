@@ -346,6 +346,20 @@ dom.toggleTheme.addEventListener('click', () => {
   scheduleDiff();
 });
 
+function openHelp() {
+  dom.shortcutsModal.style.display = 'flex';
+}
+
+function closeHelp() {
+  dom.shortcutsModal.style.display = 'none';
+}
+
+dom.helpBtn.addEventListener('click', openHelp);
+dom.closeModal.addEventListener('click', closeHelp);
+dom.shortcutsModal.addEventListener('click', (event) => {
+  if (event.target === dom.shortcutsModal) closeHelp();
+});
+
 // initial render in case state is empty
 scheduleDiff();
 
