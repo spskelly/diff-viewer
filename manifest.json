@@ -2,8 +2,8 @@
   "name": "Diff Viewer",
   "short_name": "Diff",
   "description": "Lightweight text diff viewer",
-  "scope": "./",
-  "start_url": "./",
+  "scope": "/diff-viewer/",
+  "start_url": "/diff-viewer/",
   "display": "standalone",
   "background_color": "#0d1117",
   "theme_color": "#0d1117",
@@ -18,7 +18,7 @@
   ],
   "file_handlers": [
     {
-      "action": "./",
+      "action": "/diff-viewer/",
       "accept": {
         "text/plain": [".txt", ".log", ".md", ".markdown"],
         "application/json": [".json"],

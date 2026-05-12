@@ -122,7 +122,7 @@ function wireDropZone(side) {
   });
 
   pane.addEventListener('dragleave', (event) => {
-    if (event.target === pane) {
+    if (!pane.contains(event.relatedTarget)) {
       pane.classList.remove('drag-over');
     }
   });
@@ -218,7 +218,7 @@ function renderDiff() {
 
   if (looksBinary(left) || looksBinary(right)) {
     showToast('Binary file not supported.', { error: true });
-    clearOutput();
+    showHint('Binary file not supported.');
     return;
   }
 
@@ -269,8 +269,13 @@ function renderDiff() {
       cell.classList.remove('hljs');
       cell.querySelectorAll('.hljs').forEach(el => el.classList.remove('hljs'));
       try {
-        const html = hljs.highlight(cell.textContent, { language: state.language, ignoreIllegals: true }).value;
-        cell.innerHTML = html;
+        const raw = cell.textContent;
+        const firstChar = raw.charAt(0);
+        const hasGutter = firstChar === '+' || firstChar === '-' || firstChar === ' ';
+        const code = hasGutter ? raw.slice(1) : raw;
+        const escapedGutter = hasGutter ? (firstChar === ' ' ? ' ' : firstChar) : '';
+        const html = hljs.highlight(code, { language: state.language, ignoreIllegals: true }).value;
+        cell.innerHTML = escapedGutter + html;
         cell.classList.add('hljs');
       } catch (err) {
         // ignore unrecognized language
@@ -278,6 +283,7 @@ function renderDiff() {
     });
   }
 
+  dom.manualDiffBtn.style.display = 'none';
   dom.diffOutput.style.display = 'block';
 }
 
