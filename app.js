@@ -296,6 +296,22 @@ dom.manualDiffBtn.addEventListener('click', () => {
   renderDiff();
 });
 
+// view + settings controls
+dom.viewMode.addEventListener('change', () => {
+  state.viewMode = dom.viewMode.value;
+  scheduleDiff();
+});
+
+dom.ignoreWhitespace.addEventListener('change', () => {
+  state.ignoreWhitespace = dom.ignoreWhitespace.checked;
+  scheduleDiff();
+});
+
+dom.languageSelect.addEventListener('change', () => {
+  state.language = dom.languageSelect.value;
+  scheduleDiff();
+});
+
 // initial render in case state is empty
 scheduleDiff();
 
