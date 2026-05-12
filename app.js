@@ -416,6 +416,25 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
+// file handler API — handle files opened from the OS
+if ('launchQueue' in window) {
+  window.launchQueue.setConsumer(async (launchParams) => {
+    if (!launchParams.files || !launchParams.files.length) return;
+    const files = [];
+    for (const handle of launchParams.files) {
+      files.push(await handle.getFile());
+    }
+    if (files[0]) {
+      const text = await files[0].text();
+      setSideText('left', text, files[0].name);
+    }
+    if (files[1]) {
+      const text = await files[1].text();
+      setSideText('right', text, files[1].name);
+    }
+  });
+}
+
 // initial render in case state is empty
 scheduleDiff();
 
