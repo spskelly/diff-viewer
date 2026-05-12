@@ -327,6 +327,25 @@ dom.languageSelect.addEventListener('change', () => {
   scheduleDiff();
 });
 
+function applyTheme() {
+  document.body.classList.toggle('light-theme', !state.isDarkMode);
+  const hl = document.getElementById('hljs-theme');
+  if (hl) {
+    hl.href = state.isDarkMode
+      ? 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css'
+      : 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css';
+  }
+}
+
+applyTheme();
+
+dom.toggleTheme.addEventListener('click', () => {
+  state.isDarkMode = !state.isDarkMode;
+  localStorage.setItem('theme', state.isDarkMode ? 'dark' : 'light');
+  applyTheme();
+  scheduleDiff();
+});
+
 // initial render in case state is empty
 scheduleDiff();
 

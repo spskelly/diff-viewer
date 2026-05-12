@@ -239,3 +239,125 @@ kbd {
         grid-template-columns: 1fr;
     }
 }
+
+/* light theme overrides */
+body.light-theme {
+    background: #ffffff;
+    color: #24292f;
+}
+
+body.light-theme .pane,
+body.light-theme .diff-output,
+body.light-theme .modal {
+    background: #f6f8fa;
+    border-color: #d0d7de;
+}
+
+body.light-theme .pane-header,
+body.light-theme .diff-input {
+    background: #ffffff;
+    border-color: #d0d7de;
+    color: #24292f;
+}
+
+body.light-theme .pane-label,
+body.light-theme .toggle-label,
+body.light-theme .stats {
+    color: #24292f;
+}
+
+body.light-theme .btn,
+body.light-theme .btn-small {
+    background: #f6f8fa;
+    color: #24292f;
+    border-color: #d0d7de;
+}
+
+body.light-theme .btn:hover,
+body.light-theme .btn-small:hover {
+    background: #eaeef2;
+}
+
+body.light-theme header {
+    border-color: #d0d7de;
+}
+
+body.light-theme .hint {
+    color: #57606a;
+}
+
+body.light-theme kbd {
+    background: #f6f8fa;
+    border-color: #d0d7de;
+    color: #24292f;
+}
+
+body.light-theme .toast {
+    background: #f6f8fa;
+    color: #24292f;
+    border-color: #d0d7de;
+}
+
+/* diff2html dark mode overrides — applied when body is NOT .light-theme */
+body:not(.light-theme) .d2h-wrapper,
+body:not(.light-theme) .d2h-file-header,
+body:not(.light-theme) .d2h-file-wrapper {
+    background: #161b22;
+    border-color: #30363d;
+    color: #c9d1d9;
+}
+
+body:not(.light-theme) .d2h-code-line,
+body:not(.light-theme) .d2h-code-side-line,
+body:not(.light-theme) .d2h-code-linenumber,
+body:not(.light-theme) .d2h-code-side-linenumber {
+    background: #0d1117;
+    color: #c9d1d9;
+    border-color: #30363d;
+}
+
+body:not(.light-theme) .d2h-ins,
+body:not(.light-theme) .d2h-ins .d2h-code-line,
+body:not(.light-theme) .d2h-ins .d2h-code-side-line {
+    background: #0f2f1c !important;
+    color: #c9d1d9 !important;
+}
+
+body:not(.light-theme) .d2h-del,
+body:not(.light-theme) .d2h-del .d2h-code-line,
+body:not(.light-theme) .d2h-del .d2h-code-side-line {
+    background: #3a1014 !important;
+    color: #c9d1d9 !important;
+}
+
+body:not(.light-theme) .d2h-ins-highlight,
+body:not(.light-theme) ins.d2h-change {
+    background: #1b4721 !important;
+    color: #c9d1d9 !important;
+}
+
+body:not(.light-theme) .d2h-del-highlight,
+body:not(.light-theme) del.d2h-change {
+    background: #6b1822 !important;
+    color: #c9d1d9 !important;
+}
+
+body:not(.light-theme) .d2h-info {
+    background: #0d1117;
+    color: #8b949e;
+    border-color: #30363d;
+}
+
+body:not(.light-theme) .d2h-code-linenumber {
+    color: #6e7681;
+}
+
+body:not(.light-theme) .d2h-cntx,
+body:not(.light-theme) .d2h-emptyplaceholder {
+    background: #0d1117 !important;
+}
+
+body:not(.light-theme) .d2h-file-name,
+body:not(.light-theme) .d2h-tag {
+    color: #c9d1d9;
+}
